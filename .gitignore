@@ -11,3 +11,5 @@ layers/cube/project/node_modules/
 layers/cube/project/.env
 layers/cube/.token
 layers/cube/*.log
+layers/slayer22/storage/
+.slayer-venv/

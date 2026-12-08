@@ -44,7 +44,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 REL_TOL = 1e-6
-LAYERS = ["slayer", "metricflow", "cube", "snowflake"]
+LAYERS = ["slayer", "slayer22", "metricflow", "cube", "snowflake"]
 
 BLIND = "--blind" in sys.argv
 SUFFIX = "_blind" if BLIND else ""
@@ -65,6 +65,18 @@ def run_slayer(a):
                        capture_output=True, text=True, env=env, timeout=600)
     if p.returncode != 0:
         raise RuntimeError((p.stderr or p.stdout).strip()[-2000:])
+    out = p.stdout
+    return json.loads(out[out.index("["):])
+
+
+def run_slayer22(a):
+    """SLayer 2.2: its own venv (.slayer-venv) and storage; DuckDB<2 reads data/v14/tpch.duckdb."""
+    env = dict(os.environ, SLAYER_STORAGE=str(ROOT / "layers/slayer22/storage"))
+    p = subprocess.run([str(ROOT / ".slayer-venv/bin/slayer"), "query", "--format", "json",
+                        json.dumps(a["query"])], capture_output=True, text=True, env=env, timeout=600)
+    if p.returncode != 0:
+        err = "\n".join(l for l in (p.stderr + p.stdout).splitlines() if not l.startswith("Deprecated:"))
+        raise RuntimeError(err.strip()[-2000:])
     out = p.stdout
     return json.loads(out[out.index("["):])
 
@@ -130,7 +142,7 @@ def run_snowflake(a):
     raise RuntimeError("Snowflake executor not configured (no account yet)")
 
 
-EXECUTORS = {"slayer": run_slayer, "metricflow": run_metricflow, "cube": run_cube,
+EXECUTORS = {"slayer": run_slayer, "slayer22": run_slayer22, "metricflow": run_metricflow, "cube": run_cube,
              "snowflake": run_snowflake}
 
 

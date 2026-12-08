@@ -3764,6 +3764,3612 @@
     }
    ]
   },
+  "slayer22": {
+   "layer": "slayer22",
+   "summary": {
+    "answered": 75,
+    "wrong": 0,
+    "unsupported": 0,
+    "not_attempted": 0
+   },
+   "questions": [
+    {
+     "id": "B01",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "lineitem.ship_mode"
+      ],
+      "metrics": [
+       "line_count",
+       {
+        "metric": "sum(lineitem.receipt_date > lineitem.commit_date) / line_count",
+        "alias": "late_share"
+       }
+      ]
+     },
+     "columns": {
+      "ship_mode": "lineitem.ship_mode",
+      "line_count": "line_count",
+      "late_share": "late_share"
+     },
+     "notes": "Boolean sum counts late lines; 7 rows summing to 6,001,215 lines.",
+     "domain": "operations",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B02",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_to_supplier_nation.supplier_nation_to_supplier_region.supplier_region_name",
+        "alias": "supplier_region_name"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.return_flag = 'R') / line_count",
+        "alias": "returned_share"
+       }
+      ]
+     },
+     "columns": {
+      "supplier_region_name": "supplier_region_name",
+      "returned_share": "returned_share"
+     },
+     "notes": "supplier_region is reachable two ways from lineitem (direct supplier, or via partsupp); spelled the direct lineitem_to_supplier path explicitly.",
+     "domain": "operations",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B03",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "lineitem.ship_mode"
+      ],
+      "metrics": [
+       "total_quantity"
+      ],
+      "filter": [
+       "lineitem.ship_date >= '1997-01-01'",
+       "lineitem.ship_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "ship_mode": "lineitem.ship_mode",
+      "total_quantity": "total_quantity"
+     },
+     "domain": "operations",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B04",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "partsupp",
+      "dimensions": [
+       {
+        "field": "partsupp.partsupp_to_supplier.supplier_to_supplier_nation.supplier_nation_to_supplier_region.supplier_region_name",
+        "alias": "supplier_region_name"
+       }
+      ],
+      "metrics": [
+       "total_available_qty"
+      ]
+     },
+     "columns": {
+      "supplier_region_name": "supplier_region_name",
+      "total_available_qty": "total_available_qty"
+     },
+     "notes": "Population partsupp, so every offer counts regardless of sales; total ~4.0e9 matches 800k offers x ~5000.",
+     "domain": "operations",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B05",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "orders",
+      "dimensions": [
+       "orders.order_status"
+      ],
+      "metrics": [
+       "order_count"
+      ]
+     },
+     "columns": {
+      "order_status": "orders.order_status",
+      "order_count": "order_count"
+     },
+     "domain": "operations",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B06",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "lineitem.ship_mode"
+      ],
+      "metrics": [
+       {
+        "metric": "avg(date_diff('day', lineitem.ship_date, lineitem.receipt_date))",
+        "alias": "avg_transit_days"
+       }
+      ],
+      "filter": [
+       "lineitem.ship_date >= '1997-01-01'",
+       "lineitem.ship_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "ship_mode": "lineitem.ship_mode",
+      "avg_transit_days": "avg_transit_days"
+     },
+     "notes": "Values ~15.5 days, consistent with TPC-H receipt = ship + 1..30.",
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B07",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_key",
+        "alias": "supplier_key"
+       },
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_name",
+        "alias": "supplier_name"
+       }
+      ],
+      "metrics": [
+       "line_count",
+       {
+        "metric": "sum(lineitem.receipt_date > lineitem.commit_date) / line_count",
+        "alias": "late_share"
+       }
+      ],
+      "filter": [
+       "lineitem.receipt_date >= '1996-01-01'",
+       "lineitem.receipt_date <= '1997-12-31'",
+       "line_count >= 100"
+      ],
+      "order": [
+       {
+        "field": "late_share",
+        "direction": "desc"
+       },
+       {
+        "field": "supplier_name",
+        "direction": "asc"
+       }
+      ],
+      "limit": 10
+     },
+     "columns": {
+      "supplier_name": "supplier_name",
+      "line_count": "line_count",
+      "late_share": "late_share"
+     },
+     "notes": "Grouped by supplier_key and supplier_name so same-named suppliers would not merge; line_count >= 100 applied post-aggregation.",
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B08",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "orders.order_priority",
+        "alias": "order_priority"
+       }
+      ],
+      "metrics": [
+       "line_count",
+       {
+        "metric": "sum(lineitem.receipt_date > lineitem.commit_date) / line_count",
+        "alias": "late_share"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1995-01-01'",
+       "orders.order_date <= '1995-12-31'"
+      ]
+     },
+     "columns": {
+      "order_priority": "order_priority",
+      "line_count": "line_count",
+      "late_share": "late_share"
+     },
+     "notes": "Line counts total ~914k, one year of lines, so the orders filter applies to the lineitem metrics.",
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B09",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "lineitem.ship_date",
+        "granularity": "month",
+        "alias": "ship_month",
+        "date_range": [
+         "1997-01-01",
+         "1997-12-31"
+        ]
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.receipt_date > lineitem.commit_date) / line_count",
+        "alias": "late_share"
+       }
+      ]
+     },
+     "columns": {
+      "ship_month": "ship_month",
+      "late_share": "late_share"
+     },
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B10",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_part.manufacturer",
+        "alias": "manufacturer"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.quantity) FILTER (WHERE lineitem.return_flag = 'R') / total_quantity",
+        "alias": "returned_qty_share"
+       }
+      ],
+      "filter": [
+       "lineitem.receipt_date >= '1994-01-01'",
+       "lineitem.receipt_date <= '1994-12-31'"
+      ]
+     },
+     "columns": {
+      "manufacturer": "manufacturer",
+      "returned_qty_share": "returned_qty_share"
+     },
+     "notes": "part reachable two ways (direct, via partsupp); spelled lineitem_to_part. ~0.50 shares match TPC-H (pre-1995 receipts are R or A).",
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B11",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_to_supplier_nation.supplier_nation_name",
+        "alias": "supplier_nation_name"
+       }
+      ],
+      "filter": [
+       "lineitem.ship_date between '1996-01-01' and '1996-12-31'",
+       "lineitem.receipt_date > lineitem.commit_date"
+      ],
+      "metrics": [
+       {
+        "metric": "line_count",
+        "alias": "late_line_count"
+       },
+       {
+        "metric": "avg(date_diff('day', lineitem.commit_date, lineitem.receipt_date))",
+        "alias": "avg_days_late"
+       }
+      ]
+     },
+     "columns": {
+      "supplier_nation_name": "supplier_nation_name",
+      "late_line_count": "late_line_count",
+      "avg_days_late": "avg_days_late"
+     },
+     "notes": "supplier_nation is reachable two ways from lineitem; path spelled via lineitem_to_supplier. 25 rows.",
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B12",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "sold",
+       "population": "lineitem",
+       "dimensions": [
+        {
+         "field": "lineitem.lineitem_to_part.part_type",
+         "alias": "part_type"
+        }
+       ],
+       "filter": [
+        "lineitem.lineitem_to_part.part_type like '%BRASS%'",
+        "orders.order_date between '1997-01-01' and '1997-12-31'"
+       ],
+       "metrics": [
+        {
+         "metric": "total_quantity",
+         "alias": "qty"
+        }
+       ]
+      },
+      {
+       "name": "stock",
+       "population": "partsupp",
+       "dimensions": [
+        {
+         "field": "part.part_type",
+         "alias": "part_type"
+        }
+       ],
+       "filter": [
+        "part.part_type like '%BRASS%'"
+       ],
+       "metrics": [
+        {
+         "metric": "total_available_qty",
+         "alias": "avail"
+        }
+       ]
+      },
+      {
+       "population": "stock",
+       "extensions": [
+        {
+         "dataset": "stock",
+         "relationships": [
+          {
+           "name": "stock_to_sold",
+           "to": "sold",
+           "from_columns": [
+            "part_type"
+           ],
+           "to_columns": [
+            "part_type"
+           ]
+          }
+         ]
+        }
+       ],
+       "dimensions": [
+        "stock.part_type"
+       ],
+       "metrics": [
+        {
+         "metric": "sum(stock.avail)",
+         "alias": "total_available_qty"
+        },
+        {
+         "metric": "sum(sold.qty)",
+         "alias": "total_quantity_1997"
+        },
+        {
+         "metric": "sum(stock.avail) / sum(sold.qty)",
+         "alias": "cover_ratio"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "part_type": "stock.part_type",
+      "total_available_qty": "total_available_qty",
+      "total_quantity_1997": "total_quantity_1997",
+      "cover_ratio": "cover_ratio"
+     },
+     "notes": "Two fact stages (lineitem sales 1997, partsupp stock) joined on part_type; single-query form failed because part is reachable two ways from lineitem. 30 rows.",
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B13",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "lineitem.ship_mode"
+      ],
+      "filter": [
+       "lineitem.ship_date between '1997-01-01' and '1997-12-31'",
+       "lineitem.receipt_date > lineitem.commit_date"
+      ],
+      "metrics": [
+       {
+        "metric": "line_count",
+        "alias": "late_line_count"
+       },
+       {
+        "metric": "avg(iif(lineitem.ship_date > lineitem.commit_date, 1.0, 0.0))",
+        "alias": "shipped_late_share"
+       },
+       {
+        "metric": "avg(iif(lineitem.ship_date <= lineitem.commit_date, 1.0, 0.0))",
+        "alias": "transit_late_share"
+       }
+      ]
+     },
+     "columns": {
+      "ship_mode": "lineitem.ship_mode",
+      "late_line_count": "late_line_count",
+      "shipped_late_share": "shipped_late_share",
+      "transit_late_share": "transit_late_share"
+     },
+     "notes": "7 rows; shares sum to 1 per mode.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B14",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_key",
+        "alias": "supplier_key"
+       },
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_name",
+        "alias": "supplier_name"
+       }
+      ],
+      "filter": [
+       "lineitem.ship_date between '1995-01-01' and '1996-12-31'",
+       "count(lineitem.*) FILTER (WHERE lineitem.ship_date between '1995-01-01' and '1995-12-31') >= 50",
+       "count(lineitem.*) FILTER (WHERE lineitem.ship_date between '1996-01-01' and '1996-12-31') >= 50"
+      ],
+      "metrics": [
+       {
+        "metric": "avg(iif(lineitem.receipt_date > lineitem.commit_date, 1.0, 0.0)) FILTER (WHERE lineitem.ship_date between '1995-01-01' and '1995-12-31')",
+        "alias": "late_share_1995"
+       },
+       {
+        "metric": "avg(iif(lineitem.receipt_date > lineitem.commit_date, 1.0, 0.0)) FILTER (WHERE lineitem.ship_date between '1996-01-01' and '1996-12-31')",
+        "alias": "late_share_1996"
+       },
+       {
+        "metric": "avg(iif(lineitem.receipt_date > lineitem.commit_date, 1.0, 0.0)) FILTER (WHERE lineitem.ship_date between '1996-01-01' and '1996-12-31') - avg(iif(lineitem.receipt_date > lineitem.commit_date, 1.0, 0.0)) FILTER (WHERE lineitem.ship_date between '1995-01-01' and '1995-12-31')",
+        "alias": "late_share_change"
+       }
+      ],
+      "order": [
+       {
+        "field": "late_share_change",
+        "direction": "desc"
+       },
+       {
+        "field": "supplier_name",
+        "direction": "asc"
+       }
+      ],
+      "limit": 10
+     },
+     "columns": {
+      "supplier_name": "supplier_name",
+      "late_share_1995": "late_share_1995",
+      "late_share_1996": "late_share_1996",
+      "late_share_change": "late_share_change"
+     },
+     "notes": "Grouped by supplier_key and supplier_name (supplier_key projected but unmapped); per-year shares via FILTER (WHERE), 50-line minimum as HAVING filters.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B15",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "per_order",
+       "population": "orders",
+       "dimensions": [
+        {
+         "field": "orders.order_key",
+         "alias": "order_key"
+        }
+       ],
+       "filter": [
+        "orders.order_status = 'F'",
+        "orders.order_date between '1994-01-01' and '1994-12-31'"
+       ],
+       "metrics": [
+        {
+         "metric": "coalesce(count(lineitem.*) FILTER (WHERE lineitem.receipt_date > lineitem.commit_date), 0)",
+         "alias": "late_lines"
+        }
+       ]
+      },
+      {
+       "population": "per_order",
+       "dimensions": [
+        {
+         "field": "per_order.late_lines",
+         "alias": "late_lines_in_order"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(per_order.*)",
+         "alias": "order_count"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "late_lines_in_order": "late_lines_in_order",
+      "order_count": "order_count"
+     },
+     "notes": "8 rows (0..7). Cross-checked; order counts sum to 227597 F-orders in 1994 and weighted late lines to 575169.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B16",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_to_supplier_nation.supplier_nation_to_supplier_region.supplier_region_name",
+        "alias": "supplier_region_name"
+       },
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_to_supplier_nation.supplier_nation_name",
+        "alias": "supplier_nation_name"
+       }
+      ],
+      "filter": [
+       "lineitem.ship_date between '1997-01-01' and '1997-12-31'",
+       "ROW_NUMBER() OVER (PARTITION BY supplier_region_name ORDER BY avg(iif(lineitem.receipt_date > lineitem.commit_date, 1.0, 0.0)) DESC, supplier_nation_name ASC) = 1"
+      ],
+      "metrics": [
+       {
+        "metric": "avg(iif(lineitem.receipt_date > lineitem.commit_date, 1.0, 0.0))",
+        "alias": "late_share"
+       }
+      ]
+     },
+     "columns": {
+      "supplier_region_name": "supplier_region_name",
+      "supplier_nation_name": "supplier_nation_name",
+      "late_share": "late_share"
+     },
+     "notes": "Measure-level ROW_NUMBER window filter with the name tie-break. Cross-checked against the full 25-row ranking.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B17",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cheap",
+       "population": "partsupp",
+       "dimensions": [
+        {
+         "field": "part.part_name",
+         "alias": "pn"
+        },
+        {
+         "field": "part.brand",
+         "alias": "pb"
+        },
+        {
+         "field": "part.part_type",
+         "alias": "pt"
+        },
+        {
+         "field": "part.container",
+         "alias": "pc"
+        },
+        {
+         "field": "part.size",
+         "alias": "psz"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "min(partsupp.supply_cost)",
+         "alias": "min_cost"
+        }
+       ]
+      },
+      {
+       "name": "lines",
+       "population": "lineitem",
+       "filter": [
+        "lineitem.ship_date between '1997-01-01' and '1997-12-31'"
+       ],
+       "dimensions": [
+        {
+         "field": "lineitem.lineitem_to_part.part_name",
+         "alias": "pn"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.brand",
+         "alias": "pb"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.part_type",
+         "alias": "pt"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.container",
+         "alias": "pc"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.size",
+         "alias": "psz"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.manufacturer",
+         "alias": "mfgr"
+        },
+        {
+         "field": "lineitem.lineitem_to_partsupp.supply_cost",
+         "alias": "cost"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "total_quantity",
+         "alias": "qty"
+        }
+       ]
+      },
+      {
+       "population": "lines",
+       "extensions": [
+        {
+         "dataset": "lines",
+         "relationships": [
+          {
+           "name": "lines_to_cheap",
+           "to": "cheap",
+           "from_columns": [
+            "pn",
+            "pb",
+            "pt",
+            "pc",
+            "psz"
+           ],
+           "to_columns": [
+            "pn",
+            "pb",
+            "pt",
+            "pc",
+            "psz"
+           ]
+          }
+         ]
+        }
+       ],
+       "dimensions": [
+        {
+         "field": "lines.mfgr",
+         "alias": "manufacturer"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "sum(lines.qty * iif(lines.cost = cheap.min_cost, 1, 0)) / sum(lines.qty)",
+         "alias": "cheapest_source_qty_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "manufacturer": "manufacturer",
+      "cheapest_source_qty_share": "cheapest_source_qty_share"
+     },
+     "notes": "Per-part min supply_cost over all partsupp offers, joined to 1997 lines grouped by part identity and their own offer's supply_cost.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B18",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "orders.order_date",
+        "granularity": "year",
+        "alias": "order_year"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "revenue"
+       }
+      ]
+     },
+     "columns": {
+      "order_year": "order_year",
+      "revenue": "revenue"
+     },
+     "notes": "Year comes back as its first-day date (e.g. 1992-01-01). 7 rows.",
+     "domain": "finance",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B19",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "customer.market_segment"
+      ],
+      "metrics": [
+       {
+        "metric": "avg_discount",
+        "alias": "avg_discount"
+       }
+      ]
+     },
+     "columns": {
+      "market_segment": "customer.market_segment",
+      "avg_discount": "avg_discount"
+     },
+     "domain": "finance",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B20",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "filter": [
+       "orders.order_date between '1996-01-01' and '1996-12-31'"
+      ],
+      "metrics": [
+       "gross_sales",
+       "revenue",
+       {
+        "metric": "gross_sales - revenue",
+        "alias": "discount_amount"
+       }
+      ]
+     },
+     "columns": {
+      "gross_sales": "gross_sales",
+      "revenue": "revenue",
+      "discount_amount": "discount_amount"
+     },
+     "notes": "Revenue matches B18's 1996 value. Aliasing a model metric and then naming it in a formula fails (UnknownMetricError), so the metrics are left unaliased.",
+     "domain": "finance",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B21",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "orders",
+      "dimensions": [
+       "orders.order_priority"
+      ],
+      "metrics": [
+       {
+        "metric": "avg_order_value",
+        "alias": "avg_order_value"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01'",
+       "orders.order_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "order_priority": "orders.order_priority",
+      "avg_order_value": "avg_order_value"
+     },
+     "notes": "Model metric avg_order_value (sum total_price / count orders) on the orders population.",
+     "domain": "finance",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B22",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "customer_region.customer_region_name",
+        "alias": "region"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "revenue"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01'",
+       "orders.order_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "customer_region_name": "region",
+      "revenue": "revenue"
+     },
+     "notes": "Regions sum to 33,049,396,500 (same 1997 total as B23/B30).",
+     "domain": "finance",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B23",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "orders.order_date",
+        "granularity": "year",
+        "alias": "order_year",
+        "date_range": [
+         "1993-01-01",
+         "1997-12-31"
+        ]
+       }
+      ],
+      "metrics": [
+       "revenue",
+       {
+        "metric": "change_pct(revenue)",
+        "alias": "revenue_growth"
+       }
+      ]
+     },
+     "columns": {
+      "order_year": "order_year",
+      "revenue": "revenue",
+      "revenue_growth": "revenue_growth"
+     },
+     "notes": "change_pct reads 1992 outside the date_range (time_shift is not clipped by the frame). Aliasing the first metric 'revenue' made change_pct(revenue) fail to resolve, so it is left unaliased (key 'revenue').",
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B24",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_supplier.supplier_to_supplier_nation.supplier_nation_to_supplier_region.supplier_region_name",
+        "alias": "region"
+       }
+      ],
+      "metrics": [
+       "revenue",
+       {
+        "metric": "revenue - sum(lineitem.quantity * partsupp.supply_cost)",
+        "alias": "margin"
+       },
+       {
+        "metric": "(revenue - sum(lineitem.quantity * partsupp.supply_cost)) / revenue",
+        "alias": "margin_rate"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01'",
+       "orders.order_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "supplier_region_name": "region",
+      "revenue": "revenue",
+      "margin": "margin",
+      "margin_rate": "margin_rate"
+     },
+     "notes": "supplier_region is reachable two ways (via supplier or via partsupp); the explicit lineitem_to_supplier path was spelled out as SLayer requested. Both are equivalent here.",
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B25",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_part.brand",
+        "alias": "brand_name"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue - sum(lineitem.quantity * partsupp.supply_cost)",
+        "alias": "margin"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1996-01-01'",
+       "orders.order_date <= '1996-12-31'"
+      ],
+      "order": [
+       {
+        "field": "margin",
+        "direction": "desc"
+       },
+       {
+        "field": "brand_name",
+        "direction": "asc"
+       }
+      ],
+      "limit": 10
+     },
+     "columns": {
+      "brand": "brand_name",
+      "margin": "margin"
+     },
+     "notes": "part reachable via lineitem_to_part or via partsupp; direct path spelled out.",
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B26",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "orders.order_date",
+        "granularity": "month",
+        "alias": "order_month",
+        "date_range": [
+         "1997-01-01",
+         "1997-12-31"
+        ]
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "rev"
+       }
+      ]
+     },
+     "columns": {
+      "order_month": "order_month",
+      "revenue": "rev"
+     },
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B27",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.discount",
+        "alias": "discount_level"
+       }
+      ],
+      "metrics": [
+       "line_count",
+       "revenue"
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01'",
+       "orders.order_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "discount": "discount_level",
+      "line_count": "line_count",
+      "revenue": "revenue"
+     },
+     "notes": "11 rows (0.00..0.10).",
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B28",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "orders.order_date",
+        "granularity": "year",
+        "alias": "order_year",
+        "date_range": [
+         "1992-01-01",
+         "1997-12-31"
+        ]
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(iif(lineitem.return_flag = 'R', lineitem.extended_price * (1 - lineitem.discount), 0))",
+        "alias": "returned_revenue"
+       },
+       {
+        "metric": "sum(iif(lineitem.return_flag = 'R', lineitem.extended_price * (1 - lineitem.discount), 0)) / revenue",
+        "alias": "returned_revenue_share"
+       }
+      ]
+     },
+     "columns": {
+      "order_year": "order_year",
+      "returned_revenue": "returned_revenue",
+      "returned_revenue_share": "returned_revenue_share"
+     },
+     "notes": "1996 and 1997 have no 'R' lines, so they return 0 (iif form); the FILTER (WHERE ...) form returned NULL for those years.",
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B29",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "customer_region.customer_region_name",
+        "alias": "region"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1997-01-01' AND orders.order_date <= '1997-06-30')",
+        "alias": "revenue_h1_1997"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1998-01-01' AND orders.order_date <= '1998-06-30')",
+        "alias": "revenue_h1_1998"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1998-01-01' AND orders.order_date <= '1998-06-30') / sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1997-01-01' AND orders.order_date <= '1997-06-30') - 1",
+        "alias": "revenue_growth"
+       }
+      ]
+     },
+     "columns": {
+      "customer_region_name": "region",
+      "revenue_h1_1997": "revenue_h1_1997",
+      "revenue_h1_1998": "revenue_h1_1998",
+      "revenue_growth": "revenue_growth"
+     },
+     "notes": "Filtered aggregates; revenue formula restated inline because the model metric cannot take a FILTER and metric aliases cannot be referenced in other metrics. H1 1997 total matches the sum of Jan-Jun in B26.",
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B30",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cust",
+       "population": "lineitem",
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "ckey"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "revenue",
+         "alias": "rev"
+        },
+        {
+         "metric": "ROW_NUMBER() OVER (ORDER BY SUM(lineitem.extended_price * (1 - lineitem.discount)) DESC, orders.customer_key ASC)",
+         "alias": "rn"
+        }
+       ],
+       "filter": [
+        "orders.order_date >= '1997-01-01'",
+        "orders.order_date <= '1997-12-31'"
+       ]
+      },
+      {
+       "population": "cust",
+       "metrics": [
+        {
+         "metric": "sum(cust.rev) FILTER (WHERE cust.rn <= 100)",
+         "alias": "top100_revenue"
+        },
+        {
+         "metric": "sum(cust.rev)",
+         "alias": "total_revenue"
+        },
+        {
+         "metric": "sum(cust.rev) FILTER (WHERE cust.rn <= 100) / sum(cust.rev)",
+         "alias": "top100_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "top100_revenue": "top100_revenue",
+      "total_revenue": "total_revenue",
+      "top100_share": "top100_share"
+     },
+     "notes": "Measure-level ROW_NUMBER with customer_key tie-break; checked rn 99..101 ordered by revenue; total equals the 1997 total from B22/B23.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B31",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.orders.customer.market_segment",
+        "alias": "market_segment"
+       },
+       {
+        "field": "lineitem.orders.customer.customer_nation.customer_nation_name",
+        "alias": "customer_nation_name"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue"
+       },
+       {
+        "metric": "revenue / sum(lineitem.extended_price * (1 - lineitem.discount), partition_by=lineitem.orders.customer.market_segment)",
+        "alias": "segment_revenue_share"
+       },
+       {
+        "metric": "ROW_NUMBER() OVER (PARTITION BY lineitem.orders.customer.market_segment ORDER BY revenue DESC, lineitem.orders.customer.customer_nation.customer_nation_name ASC)",
+        "alias": "rank_in_segment"
+       }
+      ],
+      "filter": [
+       "lineitem.orders.order_date between '1997-01-01' and '1997-12-31'",
+       "rank_in_segment <= 3"
+      ],
+      "order": [
+       {
+        "field": "market_segment",
+        "direction": "asc"
+       },
+       {
+        "field": "rank_in_segment",
+        "direction": "asc"
+       }
+      ]
+     },
+     "columns": {
+      "market_segment": "market_segment",
+      "customer_nation_name": "customer_nation_name",
+      "revenue": "revenue",
+      "segment_revenue_share": "segment_revenue_share",
+      "rank_in_segment": "rank_in_segment"
+     },
+     "notes": "Measure-level ROW_NUMBER window gives the name tie-break; rank filter applies after the share denominator (shares ~0.043, segment totals ~6.6B).",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B32",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.part.brand",
+        "alias": "brand"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(iif(lineitem.extended_price * (1 - lineitem.discount) - lineitem.partsupp.supply_cost * lineitem.quantity < 0, 1, 0)) / count(lineitem.*)",
+        "alias": "below_cost_line_share"
+       },
+       {
+        "metric": "sum(iif(lineitem.extended_price * (1 - lineitem.discount) - lineitem.partsupp.supply_cost * lineitem.quantity < 0, lineitem.extended_price * (1 - lineitem.discount) - lineitem.partsupp.supply_cost * lineitem.quantity, 0))",
+        "alias": "below_cost_margin"
+       }
+      ],
+      "filter": [
+       "lineitem.orders.order_date between '1997-01-01' and '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "brand": "brand",
+      "below_cost_line_share": "below_cost_line_share",
+      "below_cost_margin": "below_cost_margin"
+     },
+     "notes": "supply_cost via the composite lineitem -> partsupp relationship; else-0 branch gives 0 when a brand has no below-cost line.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B33",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "orders",
+      "dimensions": [
+       {
+        "field": "orders.clerk",
+        "alias": "clerk"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(orders.total_price) FILTER (WHERE date_part('year', orders.order_date) = 1996) / count(orders.*) FILTER (WHERE date_part('year', orders.order_date) = 1996)",
+        "alias": "avg_order_value_1996"
+       },
+       {
+        "metric": "sum(orders.total_price) FILTER (WHERE date_part('year', orders.order_date) = 1997) / count(orders.*) FILTER (WHERE date_part('year', orders.order_date) = 1997)",
+        "alias": "avg_order_value_1997"
+       },
+       {
+        "metric": "sum(orders.total_price) FILTER (WHERE date_part('year', orders.order_date) = 1997) / count(orders.*) FILTER (WHERE date_part('year', orders.order_date) = 1997) - sum(orders.total_price) FILTER (WHERE date_part('year', orders.order_date) = 1996) / count(orders.*) FILTER (WHERE date_part('year', orders.order_date) = 1996)",
+        "alias": "avg_order_value_change"
+       }
+      ],
+      "filter": [
+       "orders.order_date between '1996-01-01' and '1997-12-31'",
+       "count(orders.*) FILTER (WHERE date_part('year', orders.order_date) = 1996) >= 100",
+       "count(orders.*) FILTER (WHERE date_part('year', orders.order_date) = 1997) >= 100"
+      ],
+      "order": [
+       {
+        "field": "avg_order_value_change",
+        "direction": "desc"
+       },
+       {
+        "field": "orders.clerk",
+        "direction": "asc"
+       }
+      ],
+      "limit": 10
+     },
+     "columns": {
+      "clerk": "clerk",
+      "avg_order_value_1996": "avg_order_value_1996",
+      "avg_order_value_1997": "avg_order_value_1997",
+      "avg_order_value_change": "avg_order_value_change"
+     },
+     "notes": "Query aliases are not resolvable inside other metric expressions in 2.2 (UnknownMetricError), so the change formula repeats both AOV expressions inline.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B34",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.orders.customer.customer_nation.customer_region.customer_region_name",
+        "alias": "customer_region_name"
+       }
+      ],
+      "time_dimensions": [
+       {
+        "field": "lineitem.orders.order_date",
+        "granularity": "quarter",
+        "date_range": [
+         "1997-01-01",
+         "1997-12-31"
+        ],
+        "alias": "order_quarter"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue"
+       },
+       {
+        "metric": "revenue / time_shift(revenue, -1, 'year') - 1",
+        "alias": "revenue_yoy_growth"
+       }
+      ]
+     },
+     "columns": {
+      "customer_region_name": "customer_region_name",
+      "order_quarter": "order_quarter",
+      "revenue": "revenue",
+      "revenue_yoy_growth": "revenue_yoy_growth"
+     },
+     "notes": "time_shift reaches outside the 1997 date_range; cross-checked AFRICA 1997-Q1 against a direct 1996-Q1 revenue query (matches).",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B35",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "customer",
+      "dimensions": [
+       {
+        "field": "customer.market_segment",
+        "alias": "market_segment"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "customer_count",
+        "alias": "customer_count"
+       }
+      ]
+     },
+     "columns": {
+      "market_segment": "market_segment",
+      "customer_count": "customer_count"
+     },
+     "notes": "Population customer, so customers without orders count (total 150000).",
+     "domain": "marketing",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B36",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.part.manufacturer",
+        "alias": "manufacturer"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "revenue"
+       }
+      ],
+      "filter": [
+       "lineitem.orders.order_date between '1997-01-01' and '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "manufacturer": "manufacturer",
+      "revenue": "revenue"
+     },
+     "domain": "marketing",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B37",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "orders",
+      "dimensions": [
+       {
+        "field": "orders.customer.customer_nation.customer_region.customer_region_name",
+        "alias": "customer_region_name"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "count_distinct(orders.customer_key)",
+        "alias": "customer_count"
+       }
+      ],
+      "filter": [
+       "orders.order_date between '1997-01-01' and '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "customer_region_name": "customer_region_name",
+      "customer_count": "customer_count"
+     },
+     "notes": "Distinct count of the declared orders.customer_key field over filtered orders.",
+     "domain": "marketing",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B38",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "orders",
+      "dimensions": [
+       {
+        "field": "orders.customer.market_segment",
+        "alias": "market_segment"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "order_count",
+        "alias": "order_count"
+       }
+      ],
+      "filter": [
+       "orders.order_date between '1996-01-01' and '1996-12-31'"
+      ]
+     },
+     "columns": {
+      "market_segment": "market_segment",
+      "order_count": "order_count"
+     },
+     "domain": "marketing",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B39",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "orders",
+      "dimensions": [
+       {
+        "field": "orders.customer.market_segment",
+        "alias": "market_segment"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "avg_order_value",
+        "alias": "avg_order_value"
+       }
+      ],
+      "filter": [
+       "orders.order_date between '1997-01-01' and '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "market_segment": "market_segment",
+      "avg_order_value": "avg_order_value"
+     },
+     "domain": "marketing",
+     "difficulty": "simple",
+     "result": "answered"
+    },
+    {
+     "id": "B40",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "split_part(lineitem.part.container, ' ', 1)",
+        "alias": "container_size"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue"
+       },
+       {
+        "metric": "revenue / sum(lineitem.extended_price * (1 - lineitem.discount), partition_by=[])",
+        "alias": "revenue_share"
+       }
+      ],
+      "filter": [
+       "lineitem.orders.order_date between '1997-01-01' and '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "container_size": "container_size",
+      "revenue": "revenue",
+      "revenue_share": "revenue_share"
+     },
+     "notes": "Total denominator matches the sum of B36's manufacturer revenues (~33.05B); shares sum to 1.",
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B41",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "customer_nation.customer_nation_name"
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1996-01-01' and orders.order_date < '1997-01-01')",
+        "alias": "revenue_1996"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1997-01-01' and orders.order_date < '1998-01-01')",
+        "alias": "revenue_1997"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1997-01-01' and orders.order_date < '1998-01-01') / sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1996-01-01' and orders.order_date < '1997-01-01') - 1",
+        "alias": "revenue_growth"
+       }
+      ],
+      "order": [
+       {
+        "field": "revenue_growth",
+        "direction": "desc"
+       },
+       {
+        "field": "customer_nation.customer_nation_name",
+        "direction": "asc"
+       }
+      ],
+      "limit": 10
+     },
+     "columns": {
+      "customer_nation_name": "customer_nation.customer_nation_name",
+      "revenue_1996": "revenue_1996",
+      "revenue_1997": "revenue_1997",
+      "revenue_growth": "revenue_growth"
+     },
+     "notes": "Metric aliases cannot be referenced inside other metrics, so the growth formula repeats the two filtered aggregates.",
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B42",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cust97",
+       "population": "orders",
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "ckey"
+        },
+        {
+         "field": "customer.market_segment",
+         "alias": "segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count_distinct(orders.order_key)",
+         "alias": "n_orders"
+        }
+       ],
+       "filter": [
+        "orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31'"
+       ]
+      },
+      {
+       "population": "cust97",
+       "dimensions": [
+        {
+         "field": "cust97.segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(cust97.*)",
+         "alias": "customer_count"
+        },
+        {
+         "metric": "avg(iif(cust97.n_orders >= 2, 1.0, 0.0))",
+         "alias": "repeat_customer_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "market_segment": "market_segment",
+      "customer_count": "customer_count",
+      "repeat_customer_share": "repeat_customer_share"
+     },
+     "notes": "Customer counts total 86,680, matching B45's per-region distinct customer counts.",
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B43",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_part.brand",
+        "alias": "brand"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "revenue"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31'",
+       "customer.market_segment = 'AUTOMOBILE'"
+      ],
+      "order": [
+       {
+        "field": "revenue",
+        "direction": "desc"
+       },
+       {
+        "field": "brand",
+        "direction": "asc"
+       }
+      ],
+      "limit": 5
+     },
+     "columns": {
+      "brand": "brand",
+      "revenue": "revenue"
+     },
+     "notes": "part is reachable two ways from lineitem (direct and via partsupp); the path is spelled through the declared lineitem_to_part relationship.",
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B44",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "customer.market_segment",
+        "alias": "market_segment"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE customer.account_balance < 0) / sum(lineitem.extended_price * (1 - lineitem.discount))",
+        "alias": "negative_balance_revenue_share"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "market_segment": "market_segment",
+      "negative_balance_revenue_share": "negative_balance_revenue_share"
+     },
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B45",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "customer_region.customer_region_name",
+        "alias": "customer_region_name"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "rev"
+       },
+       {
+        "metric": "customer_count",
+        "alias": "cust_cnt"
+       },
+       {
+        "metric": "revenue / customer_count",
+        "alias": "revenue_per_customer"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31'"
+      ]
+     },
+     "columns": {
+      "customer_region_name": "customer_region_name",
+      "revenue": "rev",
+      "customer_count": "cust_cnt",
+      "revenue_per_customer": "revenue_per_customer"
+     },
+     "notes": "customer_count cross-checked against count_distinct(orders.customer_key) (identical). Aliases rev/cust_cnt avoid shadowing the model metric names used in the ratio.",
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B46",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "percust",
+       "population": "orders",
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "ckey"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "min(year(orders.order_date))",
+         "alias": "fy"
+        },
+        {
+         "metric": "max(iif(year(orders.order_date) = min(year(orders.order_date), partition_by=orders.customer_key) + 1, 1, 0))",
+         "alias": "retained"
+        }
+       ]
+      },
+      {
+       "population": "percust",
+       "dimensions": [
+        {
+         "field": "percust.fy",
+         "alias": "first_order_year"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(percust.*)",
+         "alias": "customer_count"
+        },
+        {
+         "metric": "avg(percust.retained * 1.0)",
+         "alias": "retained_next_year_share"
+        }
+       ],
+       "filter": [
+        "percust.fy between 1992 and 1996"
+       ]
+      }
+     ],
+     "columns": {
+      "first_order_year": "first_order_year",
+      "customer_count": "customer_count",
+      "retained_next_year_share": "retained_next_year_share"
+     },
+     "notes": "Cross-checked with an independent 4-stage join (customer-year rows joined to first-year stage); identical results.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B47",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "percust",
+       "population": "orders",
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "ckey"
+        },
+        {
+         "field": "customer.market_segment",
+         "alias": "segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(orders.*) FILTER (WHERE orders.order_date >= '1996-01-01' and orders.order_date <= '1996-12-31')",
+         "alias": "n96"
+        },
+        {
+         "metric": "count(orders.*) FILTER (WHERE orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31')",
+         "alias": "n97"
+        },
+        {
+         "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1996-01-01' and orders.order_date <= '1996-12-31')",
+         "alias": "rev96"
+        }
+       ]
+      },
+      {
+       "population": "percust",
+       "dimensions": [
+        {
+         "field": "percust.segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(percust.*)",
+         "alias": "lapsed_customer_count"
+        },
+        {
+         "metric": "sum(percust.rev96)",
+         "alias": "lapsed_revenue_1996"
+        }
+       ],
+       "filter": [
+        "percust.n96 > 0",
+        "percust.n97 = 0"
+       ]
+      }
+     ],
+     "columns": {
+      "market_segment": "market_segment",
+      "lapsed_customer_count": "lapsed_customer_count",
+      "lapsed_revenue_1996": "lapsed_revenue_1996"
+     },
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B48",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "customer_region.customer_region_name",
+        "alias": "customer_region_name"
+       },
+       {
+        "field": "lineitem.lineitem_to_part.brand",
+        "alias": "brand"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "rev"
+       },
+       {
+        "metric": "row_number() over (partition by customer_region.customer_region_name order by revenue desc, lineitem.lineitem_to_part.brand asc)",
+        "alias": "brand_rank"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31'",
+       "brand_rank <= 3"
+      ],
+      "order": [
+       {
+        "field": "customer_region_name",
+        "direction": "asc"
+       },
+       {
+        "field": "brand_rank",
+        "direction": "asc"
+       }
+      ]
+     },
+     "columns": {
+      "customer_region_name": "customer_region_name",
+      "brand": "brand",
+      "revenue": "rev",
+      "brand_rank": "brand_rank"
+     },
+     "notes": "Measure-level ROW_NUMBER window with brand as explicit tie-break; 15 rows.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B49",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "percust",
+       "population": "orders",
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "ckey"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(orders.*)",
+         "alias": "n_orders"
+        },
+        {
+         "metric": "revenue",
+         "alias": "rev"
+        }
+       ]
+      },
+      {
+       "population": "percust",
+       "dimensions": [
+        {
+         "field": "CASE WHEN percust.n_orders < 10 THEN '1-9' WHEN percust.n_orders < 15 THEN '10-14' WHEN percust.n_orders < 20 THEN '15-19' WHEN percust.n_orders < 25 THEN '20-24' ELSE '25+' END",
+         "alias": "order_count_bucket"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(percust.*)",
+         "alias": "customer_count"
+        },
+        {
+         "metric": "sum(percust.rev)",
+         "alias": "bucket_revenue"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "order_count_bucket": "order_count_bucket",
+      "customer_count": "customer_count",
+      "revenue": "bucket_revenue"
+     },
+     "notes": "Customer counts total 99,996 (all customers with orders).",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B50",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "customer.market_segment",
+        "alias": "market_segment"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1993-01-01' and orders.order_date <= '1993-12-31') / sum(lineitem.extended_price * (1 - lineitem.discount), partition_by=[]) FILTER (WHERE orders.order_date >= '1993-01-01' and orders.order_date <= '1993-12-31')",
+        "alias": "revenue_share_1993"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31') / sum(lineitem.extended_price * (1 - lineitem.discount), partition_by=[]) FILTER (WHERE orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31')",
+        "alias": "revenue_share_1997"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31') / sum(lineitem.extended_price * (1 - lineitem.discount), partition_by=[]) FILTER (WHERE orders.order_date >= '1997-01-01' and orders.order_date <= '1997-12-31') - sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE orders.order_date >= '1993-01-01' and orders.order_date <= '1993-12-31') / sum(lineitem.extended_price * (1 - lineitem.discount), partition_by=[]) FILTER (WHERE orders.order_date >= '1993-01-01' and orders.order_date <= '1993-12-31')",
+        "alias": "share_change"
+       }
+      ]
+     },
+     "columns": {
+      "market_segment": "market_segment",
+      "revenue_share_1993": "revenue_share_1993",
+      "revenue_share_1997": "revenue_share_1997",
+      "share_change": "share_change"
+     },
+     "notes": "Shares sum to 1.0 in each year.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B51",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "per_sup",
+       "population": "lineitem",
+       "dimensions": [
+        {
+         "field": "lineitem.lineitem_to_supplier.supplier_key",
+         "alias": "supplier_key"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "revenue",
+         "alias": "rev"
+        },
+        {
+         "metric": "SUM(revenue) OVER (ORDER BY revenue DESC, lineitem.lineitem_to_supplier.supplier_key ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
+         "alias": "cum_rev"
+        },
+        {
+         "metric": "sum(lineitem.extended_price * (1 - lineitem.discount), partition_by=[])",
+         "alias": "total_rev"
+        }
+       ],
+       "filter": [
+        "orders.order_date >= '1997-01-01'",
+        "orders.order_date < '1998-01-01'"
+       ]
+      },
+      {
+       "population": "per_sup",
+       "metrics": [
+        {
+         "metric": "count(per_sup.*)",
+         "alias": "active_supplier_count"
+        },
+        {
+         "metric": "sum(per_sup.cum_rev - per_sup.rev < 0.8 * per_sup.total_rev)",
+         "alias": "suppliers_for_80pct_revenue"
+        },
+        {
+         "metric": "sum(per_sup.cum_rev - per_sup.rev < 0.8 * per_sup.total_rev) / count(per_sup.*)",
+         "alias": "supplier_share_for_80pct"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "active_supplier_count": "active_supplier_count",
+      "suppliers_for_80pct_revenue": "suppliers_for_80pct_revenue",
+      "supplier_share_for_80pct": "supplier_share_for_80pct"
+     },
+     "notes": "Measure-level SQL window gives the running revenue (revenue desc, supplier_key asc). A supplier is needed when the running total before it is under 80% of the total. Checked that max(cum_rev) equals the total.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B52",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "lineitem.ship_mode"
+      ],
+      "metrics": [
+       {
+        "metric": "line_count",
+        "alias": "line_count"
+       },
+       {
+        "metric": "percentile(date_diff('day', lineitem.ship_date, lineitem.receipt_date), p=0.5)",
+        "alias": "median_transit_days"
+       },
+       {
+        "metric": "percentile(date_diff('day', lineitem.ship_date, lineitem.receipt_date), p=0.9)",
+        "alias": "p90_transit_days"
+       }
+      ],
+      "filter": [
+       "lineitem.ship_date >= '1997-01-01'",
+       "lineitem.ship_date < '1998-01-01'"
+      ]
+     },
+     "columns": {
+      "ship_mode": "lineitem.ship_mode",
+      "line_count": "line_count",
+      "median_transit_days": "median_transit_days",
+      "p90_transit_days": "p90_transit_days"
+     },
+     "notes": "percentile(x, p=...) is SLayer's continuous (PERCENTILE_CONT) percentile.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B53",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "per_order",
+       "population": "orders",
+       "dimensions": [
+        "orders.order_key",
+        "orders.order_priority",
+        {
+         "field": "year(orders.order_date)",
+         "alias": "order_year"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "sum(lineitem.receipt_date > lineitem.commit_date)",
+         "alias": "late_lines"
+        }
+       ],
+       "filter": [
+        "orders.order_date >= '1993-01-01'",
+        "orders.order_date < '1998-01-01'"
+       ]
+      },
+      {
+       "population": "per_order",
+       "dimensions": [
+        "per_order.order_year",
+        "per_order.order_priority"
+       ],
+       "metrics": [
+        {
+         "metric": "count(per_order.*)",
+         "alias": "order_count"
+        },
+        {
+         "metric": "sum(coalesce(per_order.late_lines, 0) = 0) / count(per_order.*)",
+         "alias": "perfect_order_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "order_year": "per_order.order_year",
+      "order_priority": "per_order.order_priority",
+      "order_count": "order_count",
+      "perfect_order_share": "perfect_order_share"
+     },
+     "notes": "Stage 1 counts late lines per order (cross-dataset sum from orders to lineitem); stage 2 shares orders with zero late lines.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B54",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "orders.order_priority"
+      ],
+      "metrics": [
+       {
+        "metric": "avg(date_diff('day', orders.order_date, lineitem.commit_date))",
+        "alias": "avg_promised_days"
+       },
+       {
+        "metric": "avg(date_diff('day', orders.order_date, lineitem.receipt_date))",
+        "alias": "avg_actual_days"
+       },
+       {
+        "metric": "avg(date_diff('day', orders.order_date, lineitem.receipt_date)) - avg(date_diff('day', orders.order_date, lineitem.commit_date))",
+        "alias": "avg_gap_days"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1997-01-01'",
+       "orders.order_date < '1998-01-01'"
+      ]
+     },
+     "columns": {
+      "order_priority": "orders.order_priority",
+      "avg_promised_days": "avg_promised_days",
+      "avg_actual_days": "avg_actual_days",
+      "avg_gap_days": "avg_gap_days"
+     },
+     "notes": "Gap written out in full; a metric alias could not be referenced from another metric in the same query.",
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B55",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "lineitem.ship_date",
+        "granularity": "month",
+        "date_range": [
+         "1996-01-01",
+         "1997-12-31"
+        ],
+        "alias": "ship_month"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.receipt_date > lineitem.commit_date) / count(lineitem.*)",
+        "alias": "late_share"
+       },
+       {
+        "metric": "sum(lineitem.receipt_date > lineitem.commit_date, window='3m') / count(lineitem.*, window='3m')",
+        "alias": "rolling_3m_late_share"
+       }
+      ]
+     },
+     "columns": {
+      "ship_month": "ship_month",
+      "late_share": "late_share",
+      "rolling_3m_late_share": "rolling_3m_late_share"
+     },
+     "notes": "Trailing 3-month window reaches before the date_range (checked with a count; Jan 1996 pools Nov 1995 to Jan 1996).",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B56",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "lineitem.ship_mode",
+       "lineitem.ship_instruct"
+      ],
+      "metrics": [
+       {
+        "metric": "line_count",
+        "alias": "line_count"
+       },
+       {
+        "metric": "sum(lineitem.return_flag = 'R') / count(lineitem.*)",
+        "alias": "returned_share"
+       },
+       {
+        "metric": "(sum(lineitem.return_flag = 'R') / count(lineitem.*)) / (sum(lineitem.return_flag = 'R', partition_by=[]) / count(lineitem.*, partition_by=[]))",
+        "alias": "return_rate_index"
+       }
+      ],
+      "filter": [
+       "lineitem.receipt_date >= '1993-01-01'",
+       "lineitem.receipt_date < '1995-01-01'"
+      ]
+     },
+     "columns": {
+      "ship_mode": "lineitem.ship_mode",
+      "ship_instruct": "lineitem.ship_instruct",
+      "line_count": "line_count",
+      "returned_share": "returned_share",
+      "return_rate_index": "return_rate_index"
+     },
+     "domain": "operations",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B57",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "per_sup",
+       "population": "lineitem",
+       "dimensions": [
+        {
+         "field": "lineitem.lineitem_to_supplier.supplier_key",
+         "alias": "supplier_key"
+        },
+        {
+         "field": "lineitem.lineitem_to_supplier.supplier_nation.supplier_region.supplier_region_name",
+         "alias": "supplier_region_name"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(lineitem.*)",
+         "alias": "n_lines"
+        },
+        {
+         "metric": "sum(lineitem.receipt_date > lineitem.commit_date) / count(lineitem.*)",
+         "alias": "late_share"
+        },
+        {
+         "metric": "sum(lineitem.receipt_date > lineitem.commit_date, partition_by=supplier_region_name) / count(lineitem.*, partition_by=supplier_region_name)",
+         "alias": "region_late_share"
+        }
+       ],
+       "filter": [
+        "lineitem.ship_date >= '1997-01-01'",
+        "lineitem.ship_date < '1998-01-01'"
+       ]
+      },
+      {
+       "population": "per_sup",
+       "dimensions": [
+        "per_sup.supplier_region_name"
+       ],
+       "metrics": [
+        {
+         "metric": "max(per_sup.region_late_share)",
+         "alias": "region_late_share"
+        },
+        {
+         "metric": "count(per_sup.*) FILTER (WHERE per_sup.n_lines >= 50)",
+         "alias": "qualifying_supplier_count"
+        },
+        {
+         "metric": "sum(per_sup.late_share >= per_sup.region_late_share + 0.10) FILTER (WHERE per_sup.n_lines >= 50)",
+         "alias": "outlier_supplier_count"
+        },
+        {
+         "metric": "sum(per_sup.late_share >= per_sup.region_late_share + 0.10) FILTER (WHERE per_sup.n_lines >= 50) / count(per_sup.*) FILTER (WHERE per_sup.n_lines >= 50)",
+         "alias": "outlier_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "supplier_region_name": "per_sup.supplier_region_name",
+      "region_late_share": "region_late_share",
+      "qualifying_supplier_count": "qualifying_supplier_count",
+      "outlier_supplier_count": "outlier_supplier_count",
+      "outlier_share": "outlier_share"
+     },
+     "notes": "Explicit lineitem_to_supplier edge (bare supplier is ambiguous with the partsupp route). Region share is over all suppliers' lines; all 10,000 suppliers have >= 57 lines in 1997, so all qualify.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B58",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "per_order",
+       "population": "orders",
+       "dimensions": [
+        "orders.order_key",
+        "orders.order_priority"
+       ],
+       "metrics": [
+        {
+         "metric": "count(lineitem.*)",
+         "alias": "n_lines"
+        },
+        {
+         "metric": "date_diff('day', min(lineitem.ship_date), max(lineitem.ship_date))",
+         "alias": "ship_span_days"
+        }
+       ],
+       "filter": [
+        "orders.order_date >= '1996-01-01'",
+        "orders.order_date < '1997-01-01'",
+        "n_lines >= 2"
+       ]
+      },
+      {
+       "population": "per_order",
+       "dimensions": [
+        "per_order.order_priority"
+       ],
+       "metrics": [
+        {
+         "metric": "count(per_order.*)",
+         "alias": "order_count"
+        },
+        {
+         "metric": "percentile(per_order.ship_span_days, p=0.5)",
+         "alias": "median_ship_span_days"
+        },
+        {
+         "metric": "percentile(per_order.ship_span_days, p=0.9)",
+         "alias": "p90_ship_span_days"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "order_priority": "per_order.order_priority",
+      "order_count": "order_count",
+      "median_ship_span_days": "median_ship_span_days",
+      "p90_ship_span_days": "p90_ship_span_days"
+     },
+     "notes": "order_count (~6/7 of ~45.7k orders per priority) matches orders with 2+ lines when line counts are uniform 1..7.",
+     "domain": "operations",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B59",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       {
+        "field": "lineitem.lineitem_to_part.manufacturer",
+        "alias": "manufacturer"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE year(orders.order_date) = 1996)",
+        "alias": "revenue_1996"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE year(orders.order_date) = 1997)",
+        "alias": "revenue_1997"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE year(orders.order_date) = 1997) - sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE year(orders.order_date) = 1996)",
+        "alias": "revenue_change"
+       },
+       {
+        "metric": "(sum(lineitem.quantity) FILTER (WHERE year(orders.order_date) = 1997) - sum(lineitem.quantity) FILTER (WHERE year(orders.order_date) = 1996)) * (sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE year(orders.order_date) = 1996) / sum(lineitem.quantity) FILTER (WHERE year(orders.order_date) = 1996))",
+        "alias": "volume_effect"
+       },
+       {
+        "metric": "(sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE year(orders.order_date) = 1997) / sum(lineitem.quantity) FILTER (WHERE year(orders.order_date) = 1997) - sum(lineitem.extended_price * (1 - lineitem.discount)) FILTER (WHERE year(orders.order_date) = 1996) / sum(lineitem.quantity) FILTER (WHERE year(orders.order_date) = 1996)) * sum(lineitem.quantity) FILTER (WHERE year(orders.order_date) = 1997)",
+        "alias": "price_effect"
+       }
+      ],
+      "filter": [
+       "orders.order_date >= '1996-01-01'",
+       "orders.order_date < '1998-01-01'"
+      ]
+     },
+     "columns": {
+      "manufacturer": "manufacturer",
+      "revenue_1996": "revenue_1996",
+      "revenue_1997": "revenue_1997",
+      "revenue_change": "revenue_change",
+      "volume_effect": "volume_effect",
+      "price_effect": "price_effect"
+     },
+     "notes": "part reached via the explicit edge lineitem_to_part (bare part.manufacturer is ambiguous with the partsupp route). volume_effect + price_effect = revenue_change checked.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B60",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "per_cust",
+       "population": "lineitem",
+       "dimensions": [
+        {
+         "field": "customer.customer_key",
+         "alias": "customer_key"
+        },
+        {
+         "field": "customer.market_segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count_distinct(orders.order_key)",
+         "alias": "n_orders"
+        },
+        {
+         "metric": "(sum(lineitem.extended_price * (1 - lineitem.discount)) - sum(partsupp.supply_cost * lineitem.quantity)) / sum(lineitem.extended_price * (1 - lineitem.discount))",
+         "alias": "margin_rate"
+        }
+       ],
+       "filter": [
+        "orders.order_date >= '1997-01-01'",
+        "orders.order_date < '1998-01-01'",
+        "n_orders >= 3"
+       ]
+      },
+      {
+       "population": "per_cust",
+       "dimensions": [
+        "per_cust.market_segment"
+       ],
+       "metrics": [
+        {
+         "metric": "count(per_cust.*)",
+         "alias": "customer_count"
+        },
+        {
+         "metric": "percentile(per_cust.margin_rate, p=0.25)",
+         "alias": "p25_margin_rate"
+        },
+        {
+         "metric": "percentile(per_cust.margin_rate, p=0.5)",
+         "alias": "median_margin_rate"
+        },
+        {
+         "metric": "percentile(per_cust.margin_rate, p=0.75)",
+         "alias": "p75_margin_rate"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "market_segment": "per_cust.market_segment",
+      "customer_count": "customer_count",
+      "p25_margin_rate": "p25_margin_rate",
+      "median_margin_rate": "median_margin_rate",
+      "p75_margin_rate": "p75_margin_rate"
+     },
+     "notes": "partsupp.supply_cost resolves via the composite lineitem_to_partsupp edge (same total as the explicit lineitem.lineitem_to_partsupp path).",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B61",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "orders.order_date",
+        "granularity": "month",
+        "date_range": [
+         "1998-01-01",
+         "1998-07-31"
+        ],
+        "alias": "order_month"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "rev_month"
+       },
+       {
+        "metric": "cumsum(revenue)",
+        "alias": "ytd_revenue_1998"
+       },
+       {
+        "metric": "time_shift(cumsum(revenue), -1, 'year')",
+        "alias": "ytd_revenue_1997"
+       },
+       {
+        "metric": "cumsum(revenue) / time_shift(cumsum(revenue), -1, 'year') - 1",
+        "alias": "ytd_growth"
+       },
+       {
+        "metric": "time_shift(revenue, -1, 'year')",
+        "alias": "rev_month_1997"
+       }
+      ]
+     },
+     "columns": {
+      "order_month": "order_month",
+      "ytd_revenue_1998": "ytd_revenue_1998",
+      "ytd_revenue_1997": "ytd_revenue_1997",
+      "ytd_growth": "ytd_growth"
+     },
+     "notes": "cumsum restarts at the date_range's first bucket; time_shift(cumsum, -1 year) evaluates cumsum in the moved frame (Jan-Jul 1997). Cross-checked Jan+Feb 1997 monthly = Feb ytd_1997.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B62",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "customer",
+      "dimensions": [
+       "customer.customer_key",
+       "customer.customer_name"
+      ],
+      "metrics": [
+       {
+        "metric": "revenue - sum(lineitem.quantity * partsupp.supply_cost)",
+        "alias": "margin"
+       },
+       {
+        "metric": "(revenue - sum(lineitem.quantity * partsupp.supply_cost)) / revenue",
+        "alias": "margin_rate"
+       },
+       {
+        "metric": "ROW_NUMBER() OVER (ORDER BY revenue - sum(lineitem.quantity * partsupp.supply_cost) DESC NULLS LAST, customer.customer_key ASC)",
+        "alias": "margin_rank"
+       },
+       {
+        "metric": "SUM(revenue - sum(lineitem.quantity * partsupp.supply_cost)) OVER (ORDER BY revenue - sum(lineitem.quantity * partsupp.supply_cost) DESC NULLS LAST, customer.customer_key ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) / sum(lineitem.extended_price * (1 - lineitem.discount) - lineitem.quantity * partsupp.supply_cost, partition_by=[])",
+        "alias": "cumulative_margin_share"
+       }
+      ],
+      "filter": [
+       "margin_rank <= 20"
+      ],
+      "order": [
+       {
+        "field": "margin_rank",
+        "direction": "asc"
+       }
+      ]
+     },
+     "columns": {
+      "margin_rank": "margin_rank",
+      "customer_name": "customer.customer_name",
+      "margin": "margin",
+      "margin_rate": "margin_rate",
+      "cumulative_margin_share": "cumulative_margin_share"
+     },
+     "notes": "Measure-level ROW_NUMBER / running SUM OVER with customer_key tie-break; denominator is grand-total margin via partition_by=[]. Window values computed before the rank<=20 filter.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B63",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "time_dimensions": [
+       {
+        "field": "orders.order_date",
+        "granularity": "month",
+        "date_range": [
+         "1997-01-01",
+         "1997-12-31"
+        ],
+        "alias": "order_month"
+       }
+      ],
+      "metrics": [
+       {
+        "metric": "revenue",
+        "alias": "rev_month"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount), window='12m')",
+        "alias": "ttm_revenue"
+       },
+       {
+        "metric": "time_shift(sum(lineitem.extended_price * (1 - lineitem.discount), window='12m'), -1, 'year')",
+        "alias": "ttm_revenue_prior_year"
+       },
+       {
+        "metric": "sum(lineitem.extended_price * (1 - lineitem.discount), window='12m') / time_shift(sum(lineitem.extended_price * (1 - lineitem.discount), window='12m'), -1, 'year') - 1",
+        "alias": "ttm_growth"
+       }
+      ]
+     },
+     "columns": {
+      "order_month": "order_month",
+      "ttm_revenue": "ttm_revenue",
+      "ttm_revenue_prior_year": "ttm_revenue_prior_year",
+      "ttm_growth": "ttm_growth"
+     },
+     "notes": "Revenue formula restated with lineitem fields because the model-scoped revenue metric takes no window= kwarg. Checked Dec-1997 TTM equals sum of the 12 monthly 1997 revenues.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B64",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "orders",
+      "dimensions": [
+       "customer_region.customer_region_name"
+      ],
+      "filter": [
+       "orders.order_date in '1997'"
+      ],
+      "metrics": [
+       {
+        "metric": "percentile(orders.total_price, p=0.9, partition_by=[])",
+        "alias": "large_order_threshold"
+       },
+       {
+        "metric": "order_value",
+        "alias": "order_value_m"
+       },
+       {
+        "metric": "sum(orders.total_price > percentile(orders.total_price, p=0.9, partition_by=[]))",
+        "alias": "large_order_count"
+       },
+       {
+        "metric": "sum(iif(orders.total_price > percentile(orders.total_price, p=0.9, partition_by=[]), orders.total_price, 0)) / sum(orders.total_price)",
+        "alias": "large_order_value_share"
+       },
+       {
+        "metric": "order_count",
+        "alias": "n_orders"
+       }
+      ]
+     },
+     "columns": {
+      "customer_region_name": "customer_region.customer_region_name",
+      "large_order_threshold": "large_order_threshold",
+      "order_value": "order_value_m",
+      "large_order_count": "large_order_count",
+      "large_order_value_share": "large_order_value_share"
+     },
+     "notes": "percentile = PERCENTILE_CONT; partition_by=[] gives the company-wide 1997 threshold, broadcast onto rows. ~10% of 227,783 orders flagged large.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B65",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cheap",
+       "population": "partsupp",
+       "dimensions": [
+        {
+         "field": "part.part_name",
+         "alias": "pname"
+        },
+        {
+         "field": "part.brand",
+         "alias": "pbrand"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "min(partsupp.supply_cost)",
+         "alias": "min_cost"
+        }
+       ]
+      },
+      {
+       "population": "lineitem",
+       "extensions": [
+        {
+         "dataset": "part",
+         "relationships": [
+          {
+           "name": "part_cheapest",
+           "to": "cheap",
+           "from_columns": [
+            "part_name",
+            "brand"
+           ],
+           "to_columns": [
+            "pname",
+            "pbrand"
+           ]
+          }
+         ]
+        }
+       ],
+       "filter": [
+        "orders.order_date in '1997'"
+       ],
+       "dimensions": [
+        {
+         "field": "lineitem.lineitem_to_part.manufacturer",
+         "alias": "manufacturer"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "sum(lineitem.quantity * partsupp.supply_cost)",
+         "alias": "actual_cost"
+        },
+        {
+         "metric": "sum(lineitem.quantity * lineitem.lineitem_to_part.part_cheapest.min_cost)",
+         "alias": "cheapest_cost"
+        },
+        {
+         "metric": "sum(lineitem.quantity * partsupp.supply_cost) - sum(lineitem.quantity * lineitem.lineitem_to_part.part_cheapest.min_cost)",
+         "alias": "savings_opportunity"
+        },
+        {
+         "metric": "(sum(lineitem.quantity * partsupp.supply_cost) - sum(lineitem.quantity * lineitem.lineitem_to_part.part_cheapest.min_cost)) / sum(lineitem.quantity * partsupp.supply_cost)",
+         "alias": "savings_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "manufacturer": "manufacturer",
+      "actual_cost": "actual_cost",
+      "cheapest_cost": "cheapest_cost",
+      "savings_opportunity": "savings_opportunity",
+      "savings_share": "savings_share"
+     },
+     "notes": "The cheapest offer per part is computed over all partsupp offers, with no 1997 filter. The inline relationship joins on declared field names (part_name, brand). Total actual cost (11.61B) agrees with B66's 1997 revenue x (1 - margin_rate). An earlier one-stage version using min(..., partition_by=part fields) ran for more than 2 minutes and was stopped.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B66",
+     "status": "attempted",
+     "interface": "query",
+     "query": {
+      "population": "lineitem",
+      "dimensions": [
+       "orders.order_priority"
+      ],
+      "filter": [
+       "orders.order_date in '1997'"
+      ],
+      "metrics": [
+       {
+        "metric": "avg_discount",
+        "alias": "avg_discount_m"
+       },
+       {
+        "metric": "revenue",
+        "alias": "revenue_m"
+       },
+       {
+        "metric": "(revenue - sum(lineitem.quantity * partsupp.supply_cost)) / revenue",
+        "alias": "margin_rate"
+       }
+      ]
+     },
+     "columns": {
+      "order_priority": "orders.order_priority",
+      "avg_discount": "avg_discount_m",
+      "revenue": "revenue_m",
+      "margin_rate": "margin_rate"
+     },
+     "notes": "Revenue across the 5 priorities sums to the 1997 total seen in B63.",
+     "domain": "finance",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B67",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "ord",
+       "population": "orders",
+       "dimensions": [
+        "orders.order_key"
+       ],
+       "filter": [
+        "orders.order_date in '1997'"
+       ],
+       "metrics": [
+        {
+         "metric": "sum(orders.total_price)",
+         "alias": "tp"
+        },
+        {
+         "metric": "NTILE(10) OVER (ORDER BY sum(orders.total_price) DESC, orders.order_key ASC)",
+         "alias": "decile"
+        }
+       ]
+      },
+      {
+       "population": "ord",
+       "dimensions": [
+        {
+         "field": "ord.decile",
+         "alias": "value_decile"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(ord.*)",
+         "alias": "order_count"
+        },
+        {
+         "metric": "sum(ord.tp)",
+         "alias": "order_value"
+        },
+        {
+         "metric": "sum(ord.tp) / sum(ord.tp, partition_by=[])",
+         "alias": "order_value_share"
+        },
+        {
+         "metric": "min(ord.tp)",
+         "alias": "min_total_price"
+        },
+        {
+         "metric": "max(ord.tp)",
+         "alias": "max_total_price"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "value_decile": "value_decile",
+      "order_count": "order_count",
+      "order_value": "order_value",
+      "order_value_share": "order_value_share",
+      "min_total_price": "min_total_price",
+      "max_total_price": "max_total_price"
+     },
+     "notes": "Measure-level NTILE over per-order cells in stage 1; 227,783 orders split 3x22,779 + 7x22,778 as NTILE semantics require.",
+     "domain": "finance",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B68",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "coh",
+       "population": "lineitem",
+       "time_dimensions": [
+        {
+         "field": "min(orders.order_date, partition_by=orders.customer_key)",
+         "granularity": "year",
+         "alias": "first_order_year"
+        },
+        {
+         "field": "orders.order_date",
+         "granularity": "year",
+         "alias": "order_year"
+        }
+       ],
+       "main_time_dimension": "order_year",
+       "filter": [
+        "orders.order_date < '1998-01-01'"
+       ],
+       "metrics": [
+        {
+         "metric": "revenue",
+         "alias": "rev"
+        }
+       ]
+      },
+      {
+       "population": "coh",
+       "dimensions": [
+        {
+         "field": "coh.first_order_year",
+         "alias": "first_order_year"
+        },
+        {
+         "field": "coh.order_year",
+         "alias": "order_year"
+        }
+       ],
+       "filter": [
+        "coh.first_order_year < '1996-01-01'"
+       ],
+       "metrics": [
+        {
+         "metric": "sum(coh.rev)",
+         "alias": "revenue"
+        },
+        {
+         "metric": "sum(coh.rev) / (sum(coh.rev, partition_by=coh.first_order_year) FILTER (WHERE coh.order_year = coh.first_order_year))",
+         "alias": "revenue_index"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "first_order_year": "first_order_year",
+      "order_year": "order_year",
+      "revenue": "revenue",
+      "revenue_index": "revenue_index"
+     },
+     "notes": "Two stages because first(revenue) beside the cohort time dimension crashes in 2.2 (AttributeError 'FieldSqlKey' has no attribute 'model'). The <1998 filter can't change a customer's earliest order date. Years come back as first-day dates.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B69",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "second",
+       "population": "orders",
+       "distinct_dimension_values": false,
+       "dimensions": [
+        "orders.order_key",
+        {
+         "field": "customer.market_segment",
+         "alias": "market_segment"
+        },
+        {
+         "field": "date_diff('day', LAG(orders.order_date) OVER (PARTITION BY orders.customer_key ORDER BY orders.order_date, orders.order_key), orders.order_date)",
+         "alias": "days_to_second"
+        }
+       ],
+       "filter": [
+        "ROW_NUMBER() OVER (PARTITION BY orders.customer_key ORDER BY orders.order_date, orders.order_key) = 2"
+       ]
+      },
+      {
+       "population": "second",
+       "dimensions": [
+        {
+         "field": "second.market_segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(second.*)",
+         "alias": "customer_count"
+        },
+        {
+         "metric": "percentile(second.days_to_second, p=0.5)",
+         "alias": "median_days_to_second_order"
+        },
+        {
+         "metric": "percentile(second.days_to_second, p=0.9)",
+         "alias": "p90_days_to_second_order"
+        },
+        {
+         "metric": "min(second.days_to_second)",
+         "alias": "min_days"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "market_segment": "market_segment",
+      "customer_count": "customer_count",
+      "median_days_to_second_order": "median_days_to_second_order",
+      "p90_days_to_second_order": "p90_days_to_second_order"
+     },
+     "notes": "Row-level LAG/ROW_NUMBER windows over all orders (computed before filters); one row per customer at position 2. percentile = PERCENTILE_CONT.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B70",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "om",
+       "population": "lineitem",
+       "filter": [
+        "orders.order_date in '1997'"
+       ],
+       "dimensions": [
+        {
+         "field": "orders.order_key",
+         "alias": "order_key"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.manufacturer",
+         "alias": "mfr"
+        }
+       ]
+      },
+      {
+       "name": "om2",
+       "population": "lineitem",
+       "filter": [
+        "orders.order_date in '1997'"
+       ],
+       "dimensions": [
+        {
+         "field": "orders.order_key",
+         "alias": "order_key"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.manufacturer",
+         "alias": "mfr"
+        }
+       ]
+      },
+      {
+       "population": "om",
+       "extensions": [
+        {
+         "dataset": "om",
+         "relationships": [
+          {
+           "name": "same_order",
+           "to": "om2",
+           "from_columns": [
+            "order_key"
+           ],
+           "to_columns": [
+            "order_key"
+           ]
+          }
+         ]
+        }
+       ],
+       "dimensions": [
+        {
+         "field": "om.mfr",
+         "alias": "manufacturer_a"
+        },
+        {
+         "field": "om2.mfr",
+         "alias": "manufacturer_b"
+        }
+       ],
+       "filter": [
+        "max(om.mfr) < max(om2.mfr)"
+       ],
+       "metrics": [
+        {
+         "metric": "count(om.*)",
+         "alias": "orders_with_both"
+        },
+        {
+         "metric": "count(om.*, partition_by=om.mfr)",
+         "alias": "n_a"
+        },
+        {
+         "metric": "count(om2.*, partition_by=om2.mfr)",
+         "alias": "n_b"
+        },
+        {
+         "metric": "count_distinct(om.order_key, partition_by=[])",
+         "alias": "n_orders"
+        },
+        {
+         "metric": "count(om.*) * count_distinct(om.order_key, partition_by=[]) / (count(om.*, partition_by=om.mfr) * count(om2.*, partition_by=om2.mfr))",
+         "alias": "lift"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "manufacturer_a": "manufacturer_a",
+      "manufacturer_b": "manufacturer_b",
+      "orders_with_both": "orders_with_both",
+      "lift": "lift"
+     },
+     "notes": "Self-join of distinct (order, manufacturer) stages on order_key (associated counts). The a<b condition is a HAVING on max() so the per-manufacturer partition counts aren't filtered. Pair",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B71",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cust",
+       "population": "orders",
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "customer_key"
+        },
+        {
+         "field": "customer.market_segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "sum(CASE WHEN orders.order_date >= '1994-01-01' AND orders.order_date <= '1994-12-31' THEN 1 ELSE 0 END)",
+         "alias": "n94"
+        },
+        {
+         "metric": "sum(CASE WHEN orders.order_date >= '1995-01-01' AND orders.order_date <= '1995-12-31' THEN 1 ELSE 0 END)",
+         "alias": "n95"
+        },
+        {
+         "metric": "sum(CASE WHEN orders.order_date >= '1996-01-01' AND orders.order_date <= '1997-12-31' THEN 1 ELSE 0 END)",
+         "alias": "n9697"
+        }
+       ]
+      },
+      {
+       "population": "cust",
+       "filter": [
+        "cust.n94 > 0",
+        "cust.n95 = 0"
+       ],
+       "dimensions": [
+        {
+         "field": "cust.market_segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(cust.*)",
+         "alias": "lapsed_customer_count"
+        },
+        {
+         "metric": "sum(CASE WHEN cust.n9697 > 0 THEN 1 ELSE 0 END)",
+         "alias": "reactivated_customer_count"
+        },
+        {
+         "metric": "sum(CASE WHEN cust.n9697 > 0 THEN 1 ELSE 0 END) * 1.0 / count(cust.*)",
+         "alias": "reactivation_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "market_segment": "market_segment",
+      "lapsed_customer_count": "lapsed_customer_count",
+      "reactivated_customer_count": "reactivated_customer_count",
+      "reactivation_share": "reactivation_share"
+     },
+     "notes": "Per-customer stage with conditional order counts per period, then filter lapsed and count per segment.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B72",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "ord",
+       "population": "orders",
+       "distinct_dimension_values": false,
+       "dimensions": [
+        {
+         "field": "orders.order_key",
+         "alias": "order_key"
+        },
+        {
+         "field": "customer.market_segment",
+         "alias": "market_segment"
+        },
+        {
+         "field": "orders.total_price",
+         "alias": "total_price"
+        },
+        {
+         "field": "ROW_NUMBER() OVER (PARTITION BY orders.customer_key ORDER BY orders.order_date ASC, orders.order_key ASC)",
+         "alias": "rn"
+        }
+       ]
+      },
+      {
+       "population": "ord",
+       "dimensions": [
+        {
+         "field": "ord.market_segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "avg(CASE WHEN ord.rn = 1 THEN ord.total_price END)",
+         "alias": "first_order_avg_value"
+        },
+        {
+         "metric": "avg(CASE WHEN ord.rn > 1 THEN ord.total_price END)",
+         "alias": "repeat_order_avg_value"
+        },
+        {
+         "metric": "avg(CASE WHEN ord.rn = 1 THEN ord.total_price END) / avg(CASE WHEN ord.rn > 1 THEN ord.total_price END)",
+         "alias": "first_to_repeat_ratio"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "market_segment": "market_segment",
+      "first_order_avg_value": "first_order_avg_value",
+      "repeat_order_avg_value": "repeat_order_avg_value",
+      "first_to_repeat_ratio": "first_to_repeat_ratio"
+     },
+     "notes": "Row-level ROW_NUMBER per customer (order_date, order_key) marks first orders; checked 99,996 first orders over 1.5M orders.",
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B73",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cust",
+       "population": "orders",
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "customer_key"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "sum(CASE WHEN orders.order_date >= '1996-01-01' AND orders.order_date <= '1996-12-31' THEN 1 ELSE 0 END)",
+         "alias": "n96"
+        },
+        {
+         "metric": "sum(CASE WHEN orders.order_date >= '1997-01-01' AND orders.order_date <= '1997-12-31' THEN 1 ELSE 0 END)",
+         "alias": "n97"
+        },
+        {
+         "metric": "sum(CASE WHEN orders.order_date >= '1996-01-01' AND orders.order_date <= '1996-12-31' THEN lineitem.extended_price * (1 - lineitem.discount) ELSE 0 END)",
+         "alias": "rev96"
+        },
+        {
+         "metric": "sum(CASE WHEN orders.order_date >= '1997-01-01' AND orders.order_date <= '1997-12-31' THEN lineitem.extended_price * (1 - lineitem.discount) ELSE 0 END)",
+         "alias": "rev97"
+        }
+       ],
+       "filter": [
+        "n96 > 0",
+        "n97 > 0"
+       ]
+      },
+      {
+       "name": "tiles",
+       "population": "cust",
+       "distinct_dimension_values": false,
+       "dimensions": [
+        {
+         "field": "cust.customer_key",
+         "alias": "customer_key"
+        },
+        {
+         "field": "NTILE(4) OVER (ORDER BY cust.rev96 DESC, cust.customer_key ASC)",
+         "alias": "q96"
+        },
+        {
+         "field": "NTILE(4) OVER (ORDER BY cust.rev97 DESC, cust.customer_key ASC)",
+         "alias": "q97"
+        }
+       ]
+      },
+      {
+       "population": "tiles",
+       "dimensions": [
+        {
+         "field": "tiles.q96",
+         "alias": "revenue_quartile_1996"
+        },
+        {
+         "field": "tiles.q97",
+         "alias": "revenue_quartile_1997"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(tiles.*)",
+         "alias": "customer_count"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "revenue_quartile_1996": "revenue_quartile_1996",
+      "revenue_quartile_1997": "revenue_quartile_1997",
+      "customer_count": "customer_count"
+     },
+     "notes": "75,881 qualifying customers; each 1996 quartile row-sum is 18,970-18,971 as NTILE(4) requires.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    },
+    {
+     "id": "B74",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cust",
+       "population": "customer",
+       "dimensions": [
+        {
+         "field": "customer.customer_key",
+         "alias": "customer_key"
+        },
+        {
+         "field": "customer.market_segment",
+         "alias": "market_segment"
+        },
+        {
+         "field": "customer.account_balance",
+         "alias": "account_balance"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "order_count",
+         "alias": "n_orders"
+        }
+       ]
+      },
+      {
+       "population": "cust",
+       "dimensions": [
+        {
+         "field": "cust.market_segment",
+         "alias": "market_segment"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "sum(CASE WHEN coalesce(cust.n_orders, 0) = 0 THEN 1 ELSE 0 END)",
+         "alias": "never_ordered_count"
+        },
+        {
+         "metric": "sum(CASE WHEN coalesce(cust.n_orders, 0) = 0 THEN 1 ELSE 0 END) * 1.0 / count(cust.*)",
+         "alias": "never_ordered_share"
+        },
+        {
+         "metric": "avg(CASE WHEN coalesce(cust.n_orders, 0) = 0 THEN cust.account_balance END)",
+         "alias": "avg_balance_never_ordered"
+        },
+        {
+         "metric": "avg(CASE WHEN cust.n_orders > 0 THEN cust.account_balance END)",
+         "alias": "avg_balance_ordered"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "market_segment": "market_segment",
+      "never_ordered_count": "never_ordered_count",
+      "never_ordered_share": "never_ordered_share",
+      "avg_balance_never_ordered": "avg_balance_never_ordered",
+      "avg_balance_ordered": "avg_balance_ordered"
+     },
+     "notes": "Customer-population stage with order_count per customer; 150,000 customers total, 50,004 never ordered (consistent with 99,996 ordering customers in B72).",
+     "domain": "marketing",
+     "difficulty": "medium",
+     "result": "answered"
+    },
+    {
+     "id": "B75",
+     "status": "attempted",
+     "interface": "query",
+     "query": [
+      {
+       "name": "cb",
+       "population": "lineitem",
+       "filter": [
+        "orders.order_date >= '1997-01-01'",
+        "orders.order_date <= '1997-12-31'"
+       ],
+       "dimensions": [
+        {
+         "field": "orders.customer_key",
+         "alias": "customer_key"
+        },
+        {
+         "field": "lineitem.lineitem_to_part.brand",
+         "alias": "brand"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "revenue",
+         "alias": "rev"
+        }
+       ]
+      },
+      {
+       "name": "cust",
+       "population": "cb",
+       "dimensions": [
+        {
+         "field": "cb.customer_key",
+         "alias": "customer_key"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(cb.*)",
+         "alias": "brand_count"
+        },
+        {
+         "metric": "sum(cb.rev)",
+         "alias": "rev"
+        }
+       ]
+      },
+      {
+       "population": "cust",
+       "dimensions": [
+        {
+         "field": "CASE WHEN cust.brand_count <= 2 THEN '1-2' WHEN cust.brand_count <= 5 THEN '3-5' WHEN cust.brand_count <= 10 THEN '6-10' ELSE '11+' END",
+         "alias": "brand_count_bucket"
+        }
+       ],
+       "metrics": [
+        {
+         "metric": "count(cust.*)",
+         "alias": "customer_count"
+        },
+        {
+         "metric": "sum(cust.rev) / count(cust.*)",
+         "alias": "avg_revenue_per_customer"
+        },
+        {
+         "metric": "sum(cust.rev) / sum(cust.rev, partition_by=[])",
+         "alias": "revenue_share"
+        }
+       ]
+      }
+     ],
+     "columns": {
+      "brand_count_bucket": "brand_count_bucket",
+      "customer_count": "customer_count",
+      "avg_revenue_per_customer": "avg_revenue_per_customer",
+      "revenue_share": "revenue_share"
+     },
+     "notes": "Part path spelled via relationship name lineitem_to_part (part is reachable two ways). Bucket revenues sum to the 1997 total (33.049B); 86,680 customers.",
+     "domain": "marketing",
+     "difficulty": "hard",
+     "result": "answered"
+    }
+   ]
+  },
   "metricflow": {
    "layer": "metricflow",
    "summary": {
@@ -6334,6 +9940,20 @@
      "total": 25
     }
    },
+   "slayer22": {
+    "finance": {
+     "answered": 26,
+     "total": 26
+    },
+    "marketing": {
+     "answered": 24,
+     "total": 24
+    },
+    "operations": {
+     "answered": 25,
+     "total": 25
+    }
+   },
    "metricflow": {
     "finance": {
      "answered": 5,
@@ -6365,6 +9985,20 @@
   },
   "difficulty": {
    "slayer": {
+    "hard": {
+     "answered": 35,
+     "total": 35
+    },
+    "medium": {
+     "answered": 25,
+     "total": 25
+    },
+    "simple": {
+     "answered": 15,
+     "total": 15
+    }
+   },
+   "slayer22": {
     "hard": {
      "answered": 35,
      "total": 35
